@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>濟州・首爾 9 天行程(草案)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef1ef;--surface:#f8faf9;--ink:#1f2a37;--muted:#5d6b78;--line:#c9d1cc;--accent:#2f4b7c;--accent-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--surface:#1a2129;--ink:#e6ebef;--muted:#9aa7b3;--line:#2d3841;--accent:#8fb0e8;--accent-ink:#12171c}}
+:root[data-theme="dark"]{--bg:#12171c;--surface:#1a2129;--ink:#e6ebef;--muted:#9aa7b3;--line:#2d3841;--accent:#8fb0e8;--accent-ink:#12171c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1{font-family:"Noto Serif TC",serif;font-size:2rem;line-height:1.25;margin:0 0 6px;letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 24px;font-size:.95rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.day h2{font-family:"Noto Serif TC",serif;font-size:1.35rem;margin:10px 0 2px}
+.day .theme{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+ol{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+li{position:relative;padding:0 0 22px 18px}
+li::before{content:"";position:absolute;left:-25px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.time{font-weight:500;color:var(--accent);font-size:.9rem}
+.place{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.08rem;margin:0}
+.note{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.note a{color:var(--accent)}
+.go{display:inline-block;margin-top:6px;padding:3px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:.85rem;text-decoration:none}
+.go:hover,.go:focus-visible{background:var(--accent);color:var(--accent-ink)}
+.go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{margin-top:20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>濟州・首爾 9 天</h1>
+<p class="sub">2027/1/19 – 1/27 ・ 先濟州,第 2 天飛首爾</p>
+<nav role="tablist" id="tabs"></nav>
+<div id="days"></div>
+<footer>去程:IT654 TPE→CJU 07:05 ・ 濟州住宿:Happy Day hotel ・ 首爾住宿:東大門東橫 Inn 2 號</footer>
+</main>
+<script>
+var DAYS=[
+{t:"1/19 二",h:"第 1 天・1/19(二)",d:"台北出發,濟州市區吃逛",s:[
+["03:00","搭國光客運前往桃園機場","班次 03:00 / 03:30 / 03:50,建議搭最早或次早班"],
+["07:05","TPE → CJU(IT654)","10:00 抵達濟州"],
+["10:40","公車前往飯店","綠 465 或 466"],
+["11:00","Happy Day hotel 寄放行李","先放行李,輕裝出門","Happy Day hotel 제주"],
+["11:30","午餐:海螺刀削麵","14:30 最後點餐","海螺刀削麵 濟州"],
+["12:50","the ail raendeo 選物店","搭藍 365-008 或 316,約 20 分鐘","the ail raendeo 濟州"],
+["14:00","香水店","營業時間 14:00–19:00,要在 19:00 前到"],
+["15:30","大創、東門市場(辣炒年糕)","順路逛,辣炒年糕當點心","濟州東門市場"],
+["17:00","地下街、專輯店","待確認:順序可依動線調整","濟州地下商街"],
+["19:00","晚餐:炸醬麵","搭藍 303(約 35 分鐘)、315 或 316;待確認 19:00 是到店時間還是打烊時間"]]},
+{t:"1/20 三",h:"第 2 天・1/20(三)",d:"濟州飛首爾,安國洞",s:[
+["10:55","CJU → GMP","12:10 抵達金浦"],
+["14:00","東大門東橫 Inn 2 號","寄放行李或辦入住","Toyoko Inn Seoul Dongdaemun 2"],
+["15:00","土俗村人蔘雞","待確認:是否要先訂位","土俗村參雞湯 首爾"],
+["17:00","安國洞","傍晚散步","安國洞 首爾"],
+["19:00","Haru 拿包票","待確認:取票時間與地點"]]},
+{t:"1/21 四",h:"第 3 天・1/21(四)",d:"待填",s:[["--:--","西站","待填"]]},
+{t:"1/22 五",h:"第 4 天・1/22(五)",d:"待填",s:[["19:00","Inspire:領票","貨物大樓站接駁車","Inspire Entertainment Resort 仁川"]]},
+{t:"1/23 六",h:"第 5 天・1/23(六)",d:"待填",s:[["17:00","Inspire:領票","貨物大樓站接駁車;N6002 興仁之門站深夜公車 00:00–01:40"]]},
+{t:"1/24 日",h:"第 6 天・1/24(日)",d:"待填",s:[["10:00","Daybeau Clinic","約 10:00–13:00;待確認地鐵路線","Daybeau Clinic 首爾"]]},
+{t:"1/25 一",h:"第 7 天・1/25(一)",d:"待填",s:[["--:--","待填","待填"]]},
+{t:"1/26 二",h:"第 8 天・1/26(二)",d:"待填",s:[["--:--","待填","待填"]]},
+{t:"1/27 三",h:"第 9 天・1/27(三)",d:"待填・返程",s:[["--:--","待填","待填"]]}
+];
+var tabs=document.getElementById("tabs"),box=document.getElementById("days");
+DAYS.forEach(function(x,i){
+var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.textContent=x.t;b.dataset.i=i;
+b.onclick=function(){show(i)};tabs.appendChild(b);
+var s=document.createElement("section");s.className="day";s.id="day"+(i+1);s.hidden=true;
+s.innerHTML="<h2>"+x.h+"</h2><p class=\"theme\">"+x.d+"</p><ol>"+x.s.map(function(p){
+return "<li><span class=\"time\">"+p[0]+"</span><p class=\"place\">"+p[1]+"</p><p class=\"note\">"+p[2]+"</p>"+(p[3]?"<a class=\"go\" target=\"_blank\" rel=\"noopener\" href=\"https://map.naver.com/p/search/"+encodeURIComponent(p[3])+"\">前往</a>":"")+"</li>"}).join("")+"</ol>";
+box.appendChild(s)});
+function show(i,skip){
+[].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
+[].forEach.call(box.children,function(s,j){s.hidden=j!==i});
+if(!skip){try{location.hash="day"+(i+1)}catch(e){}}}
+function fromHash(){var m=/^#day(\d+)$/.exec(location.hash);var i=m?+m[1]-1:0;show(DAYS[i]?i:0,true)}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>
