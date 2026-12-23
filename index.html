@@ -115,7 +115,8 @@ function show(i,skip){
 [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
 [].forEach.call(box.children,function(s,j){s.hidden=j!==i});
 if(!skip){try{location.hash="day"+(i+1)}catch(e){}}}
-function fromHash(){var m=/^#day(\d+)$/.exec(location.hash);var i=m?+m[1]-1:0;show(DAYS[i]?i:0,true)}
+function todayIdx(){var n=new Date();n.setHours(0,0,0,0);var d=Math.round((n-new Date(2027,0,19))/864e5);return d>=0&&d<DAYS.length?d:0}
+function fromHash(){var m=/^#day(\d+)$/.exec(location.hash);var i=m?+m[1]-1:todayIdx();show(DAYS[i]?i:0,true)}
 window.addEventListener("hashchange",fromHash);fromHash();
 </script>
 </body>
