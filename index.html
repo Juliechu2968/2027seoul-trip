@@ -15,11 +15,19 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.7}
 main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
 h1{font-family:"Noto Serif TC",serif;font-size:2rem;line-height:1.25;margin:0 0 6px;letter-spacing:.04em}
-.sub{color:var(--muted);margin:0 0 24px;font-size:.95rem}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.bar{display:flex;gap:8px;margin:0 0 10px}
+.bar button,.mod,.del,.add button{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:4px 14px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+.mod,.del{margin:8px 8px 0 0}
+.add button.primary,.bar button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.add{display:grid;gap:6px;margin:0 0 22px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+li .add{margin:0}
+.add input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+.add .row{display:flex;gap:8px}
 nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
 nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
 nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .day h2{font-family:"Noto Serif TC",serif;font-size:1.35rem;margin:10px 0 2px}
 .day .theme{color:var(--muted);margin:0 0 18px;font-size:.92rem}
 ol{list-style:none;margin:0 0 0 66px;padding:0 0 0 18px;border-left:2px solid var(--line)}
@@ -28,11 +36,12 @@ li::before{content:"";position:absolute;left:-25px;top:9px;width:10px;height:10p
 .time{position:absolute;left:-86px;top:3px;width:54px;text-align:right;font-weight:500;color:var(--accent);font-size:.9rem;line-height:1.7}
 .place{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.08rem;margin:0}
 .note{margin:2px 0 0;color:var(--muted);font-size:.92rem}
-.note a{color:var(--accent)}
-.go{display:inline-block;margin-top:6px;padding:3px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:.85rem;text-decoration:none}
+.fl .card{background:#e3e6e8;background:color-mix(in srgb,var(--ink) 10%,var(--bg));border-radius:10px;padding:8px 12px;margin-top:-4px}
+.fl .time{top:7px}
+.go{display:inline-block;margin-top:6px;margin-right:8px;padding:3px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:.85rem;text-decoration:none}
 .go:hover,.go:focus-visible{background:var(--accent);color:var(--accent-ink)}
-.go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 footer{margin-top:20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+.add textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,6 +49,8 @@ footer{margin-top:20px;color:var(--muted);font-size:.85rem;border-top:1px solid 
 <main>
 <h1>首爾</h1>
 <p class="sub">2027/1/19 – 1/27 </p>
+<div class="bar"><button type="button" id="editBtn">編輯行程</button><button type="button" id="resetBtn" hidden>還原預設</button><button type="button" id="expBtn" hidden>匯出語法</button></div>
+<div id="exp" class="add" hidden><strong>匯出語法</strong><p class="note">按「複製」,到 GitHub 開啟 index.html 的編輯畫面,選取從 var DAYS=[ 開始到 ]; 結束的整段,貼上取代,再按 Commit changes。</p><textarea id="expTa" readonly rows="10"></textarea><div class="row"><button type="button" id="copyBtn" class="primary">複製</button></div></div>
 <nav role="tablist" id="tabs"></nav>
 <div id="days"></div>
 <footer>回程：</footer>
@@ -106,20 +117,49 @@ var DAYS=[
 ["10:50","大韓check in","A區-專屬櫃檯","인천공항2터미널"],
 ["13:50","✈️ICN T2→ TPE T1(KE2027)","15:55抵達"]]}
 ];
-var tabs=document.getElementById("tabs"),box=document.getElementById("days");
+var ORIG=JSON.stringify(DAYS),KEY="seoul-trip-v2",edit=false,cur=0;
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.base===ORIG&&Array.isArray(sv.data)&&sv.data.length===DAYS.length)DAYS=sv.data}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({base:ORIG,data:DAYS}))}catch(e){}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mins(t){var m=/^(\d{1,2}):(\d\d)$/.exec(String(t||"").trim());return m?+m[1]*60+ +m[2]:-1}
+var tabs=document.getElementById("tabs"),box=document.getElementById("days"),editBtn=document.getElementById("editBtn"),resetBtn=document.getElementById("resetBtn"),expBtn=document.getElementById("expBtn"),expBox=document.getElementById("exp"),expTa=document.getElementById("expTa"),copyBtn=document.getElementById("copyBtn");
+function form(v,d,k,saving){return '<div class="add">'+(saving?'':'<strong>新增行程</strong>')+'<input class="f-t" placeholder="時間,例如 15:30" value="'+esc(v[0])+'"><input class="f-p" placeholder="地點(必填)" value="'+esc(v[1])+'"><input class="f-n" placeholder="備註" value="'+esc(v[2])+'"><input class="f-m" placeholder="NAVER MAP 搜尋字(選填,有填才有前往按鈕)" value="'+esc(v[3])+'"><div class="row"><button type="button" class="primary '+(saving?'savebtn':'addbtn')+'" data-d="'+d+'" data-k="'+k+'">'+(saving?'儲存':'新增')+'</button>'+(saving?'<button type="button" class="cancelbtn">取消</button>':'')+'</div></div>'}
+function render(){
+tabs.innerHTML="";box.innerHTML="";
 DAYS.forEach(function(x,i){
-var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.textContent=x.t;b.dataset.i=i;
-b.onclick=function(){show(i)};tabs.appendChild(b);
+var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.textContent=x.t;b.onclick=function(){show(i)};tabs.appendChild(b);
 var s=document.createElement("section");s.className="day";s.id="day"+(i+1);s.hidden=true;
-s.innerHTML="<h2>"+x.h+"</h2><p class=\"theme\">"+x.d+"</p><ol>"+x.s.map(function(p){
-return "<li><span class=\"time\">"+p[0]+"</span><p class=\"place\">"+p[1]+"</p><p class=\"note\">"+p[2]+"</p>"+(p[3]?"<a class=\"go\" target=\"_blank\" rel=\"noopener\" href=\"https://map.naver.com/p/search/"+encodeURIComponent(p[3])+"\">前往</a>":"")+"</li>"}).join("")+"</ol>";
-box.appendChild(s)});
-function show(i,skip){
+var h="<h2>"+esc(x.h)+"</h2><p class=\"theme\">"+esc(x.d)+"</p><ol>"+x.s.map(function(p,k){
+return "<li"+(/✈/.test(p[1])?" class=\"fl\"":"")+"><span class=\"time\">"+esc(p[0])+"</span><div class=\"card\"><p class=\"place\">"+esc(p[1])+"</p><p class=\"note\">"+esc(p[2])+"</p>"+(p[3]?"<a class=\"go\" target=\"_blank\" rel=\"noopener\" href=\"https://map.naver.com/p/search/"+encodeURIComponent(p[3])+"\">前往</a>":"")+(edit?"<button type=\"button\" class=\"mod\" data-d=\""+i+"\" data-k=\""+k+"\">修改</button><button type=\"button\" class=\"del\" data-d=\""+i+"\" data-k=\""+k+"\">刪除</button>":"")+"</div></li>"}).join("")+"</ol>";
+if(edit)h+=form(["","","",""],i,0,false);
+s.innerHTML=h;box.appendChild(s)});
+show(cur,true)}
+function show(i,skip){cur=i;
 [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i)});
 [].forEach.call(box.children,function(s,j){s.hidden=j!==i});
 if(!skip){try{location.hash="day"+(i+1)}catch(e){}}}
+function read(a){function v(c){return a.querySelector(c).value.trim()}var it=[v(".f-t").replace(/^(\d):/,"0$1:"),v(".f-p"),v(".f-n")];if(v(".f-m"))it.push(v(".f-m"));return it}
+box.addEventListener("click",function(e){var t=e.target,d=+t.dataset.d,k=+t.dataset.k;
+if(t.classList.contains("del")){
+if(t.dataset.arm){DAYS[d].s.splice(k,1);save();render()}
+else{t.dataset.arm="1";t.textContent="確定刪除?";setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent="刪除"}},3000)}}
+else if(t.classList.contains("mod")){var li=t.closest("li");li.innerHTML=form(DAYS[d].s[k],d,k,true)}
+else if(t.classList.contains("cancelbtn")){render()}
+else if(t.classList.contains("savebtn")){var a=t.closest(".add");if(!a.querySelector(".f-p").value.trim()){a.querySelector(".f-p").focus();return}DAYS[d].s[k]=read(a);save();render()}
+else if(t.classList.contains("addbtn")){var b=t.closest(".add");if(!b.querySelector(".f-p").value.trim()){b.querySelector(".f-p").focus();return}
+var it=read(b),s=DAYS[d].s,pos=s.length,m=mins(it[0]);
+if(m>=0){for(var q=0;q<s.length;q++){if(mins(s[q][0])>m){pos=q;break}}}
+s.splice(pos,0,it);save();render()}});
+editBtn.onclick=function(){edit=!edit;editBtn.textContent=edit?"完成編輯":"編輯行程";editBtn.className=edit?"on":"";resetBtn.hidden=!edit;expBtn.hidden=!edit;if(!edit)expBox.hidden=true;render()};
+resetBtn.onclick=function(){
+if(resetBtn.dataset.arm){DAYS=JSON.parse(ORIG);try{localStorage.removeItem(KEY)}catch(e){}delete resetBtn.dataset.arm;resetBtn.textContent="還原預設";render()}
+else{resetBtn.dataset.arm="1";resetBtn.textContent="確定還原?";setTimeout(function(){delete resetBtn.dataset.arm;resetBtn.textContent="還原預設"},3000)}};
+function dump(){var J=JSON.stringify;return "var DAYS=[\n"+DAYS.map(function(x){return "{t:"+J(x.t)+",h:"+J(x.h)+",d:"+J(x.d)+",s:[\n"+x.s.map(function(p){return J(p)}).join(",\n")+"]}"}).join(",\n")+"\n];"}
+expBtn.onclick=function(){expTa.value=dump();expBox.hidden=!expBox.hidden};
+copyBtn.onclick=function(){expTa.focus();expTa.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}copyBtn.textContent=ok?"已複製":"請長按全選後手動複製";setTimeout(function(){copyBtn.textContent="複製"},2500)};
 function todayIdx(){var n=new Date();n.setHours(0,0,0,0);var d=Math.round((n-new Date(2027,0,19))/864e5);return d>=0&&d<DAYS.length?d:0}
-function fromHash(){var m=/^#day(\d+)$/.exec(location.hash);var i=m?+m[1]-1:todayIdx();show(DAYS[i]?i:0,true)}
+function fromHash(){var m=/^#day(\d+)$/.exec(location.hash);var i=m?+m[1]-1:todayIdx();cur=DAYS[i]?i:0;show(cur,true)}
+render();
 window.addEventListener("hashchange",fromHash);fromHash();
 </script>
 </body>
