@@ -37,7 +37,9 @@ li::before{content:"";position:absolute;left:-25px;top:9px;width:10px;height:10p
 .place{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.08rem;margin:0}
 .note{margin:2px 0 0;color:var(--muted);font-size:.92rem}
 .fl .card{background:#e3e6e8;background:color-mix(in srgb,var(--ink) 10%,var(--bg));border-radius:10px;padding:8px 12px;margin-top:-4px}
-.fl .time{top:7px}
+.fl .time,.ct .time,.fd .time{top:7px}
+.ct .card{background:#ece3f7;background:color-mix(in srgb,#9b6bdf 16%,var(--bg));border-radius:10px;padding:8px 12px;margin-top:-4px}
+.fd .card{background:#faf0c8;background:color-mix(in srgb,#f2c94c 24%,var(--bg));border-radius:10px;padding:8px 12px;margin-top:-4px}
 .go{display:inline-block;margin-top:6px;margin-right:8px;padding:3px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:.85rem;text-decoration:none}
 .go:hover,.go:focus-visible{background:var(--accent);color:var(--accent-ink)}
 footer{margin-top:20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
@@ -124,13 +126,16 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function mins(t){var m=/^(\d{1,2}):(\d\d)$/.exec(String(t||"").trim());return m?+m[1]*60+ +m[2]:-1}
 var tabs=document.getElementById("tabs"),box=document.getElementById("days"),editBtn=document.getElementById("editBtn"),resetBtn=document.getElementById("resetBtn"),expBtn=document.getElementById("expBtn"),expBox=document.getElementById("exp"),expTa=document.getElementById("expTa"),copyBtn=document.getElementById("copyBtn");
 function form(v,d,k,saving){return '<div class="add">'+(saving?'':'<strong>新增行程</strong>')+'<input class="f-t" placeholder="時間,例如 15:30" value="'+esc(v[0])+'"><input class="f-p" placeholder="地點(必填)" value="'+esc(v[1])+'"><input class="f-n" placeholder="備註" value="'+esc(v[2])+'"><input class="f-m" placeholder="NAVER MAP 搜尋字(選填,有填才有前往按鈕)" value="'+esc(v[3])+'"><div class="row"><button type="button" class="primary '+(saving?'savebtn':'addbtn')+'" data-d="'+d+'" data-k="'+k+'">'+(saving?'儲存':'新增')+'</button>'+(saving?'<button type="button" class="cancelbtn">取消</button>':'')+'</div></div>'}
+var LIVE=/ATEEZ|EPIK|KSPO|演唱會/i,FOOD=/餐|宵夜|烤肉|牛腸|炸雞|三明治|年糕|Joanne/;
+function kind(n){return /✈/.test(n)?" class=\"fl\"":LIVE.test(n)?" class=\"ct\"":""}
+function sortDay(s){var idx=[],it=[];s.forEach(function(p,i){if(mins(p[0])>=0){idx.push(i);it.push({p:p,i:i})}});it.sort(function(a,b){return mins(a.p[0])-mins(b.p[0])||a.i-b.i});idx.forEach(function(pos,n){s[pos]=it[n].p})}
 function render(){
 tabs.innerHTML="";box.innerHTML="";
 DAYS.forEach(function(x,i){
 var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.textContent=x.t;b.onclick=function(){show(i)};tabs.appendChild(b);
 var s=document.createElement("section");s.className="day";s.id="day"+(i+1);s.hidden=true;
 var h="<h2>"+esc(x.h)+"</h2><p class=\"theme\">"+esc(x.d)+"</p><ol>"+x.s.map(function(p,k){
-return "<li"+(/✈/.test(p[1])?" class=\"fl\"":"")+"><span class=\"time\">"+esc(p[0])+"</span><div class=\"card\"><p class=\"place\">"+esc(p[1])+"</p><p class=\"note\">"+esc(p[2])+"</p>"+(p[3]?"<a class=\"go\" target=\"_blank\" rel=\"noopener\" href=\"https://map.naver.com/p/search/"+encodeURIComponent(p[3])+"\">前往</a>":"")+(edit?"<button type=\"button\" class=\"mod\" data-d=\""+i+"\" data-k=\""+k+"\">修改</button><button type=\"button\" class=\"del\" data-d=\""+i+"\" data-k=\""+k+"\">刪除</button>":"")+"</div></li>"}).join("")+"</ol>";
+return "<li"+kind(p[1])+"><span class=\"time\">"+esc(p[0])+"</span><div class=\"card\"><p class=\"place\">"+esc(p[1])+"</p><p class=\"note\">"+esc(p[2])+"</p>"+(p[3]?"<a class=\"go\" target=\"_blank\" rel=\"noopener\" href=\"https://map.naver.com/p/search/"+encodeURIComponent(p[3])+"\">前往</a>":"")+(edit?"<button type=\"button\" class=\"mod\" data-d=\""+i+"\" data-k=\""+k+"\">修改</button><button type=\"button\" class=\"del\" data-d=\""+i+"\" data-k=\""+k+"\">刪除</button>":"")+"</div></li>"}).join("")+"</ol>";
 if(edit)h+=form(["","","",""],i,0,false);
 s.innerHTML=h;box.appendChild(s)});
 show(cur,true)}
@@ -145,11 +150,11 @@ if(t.dataset.arm){DAYS[d].s.splice(k,1);save();render()}
 else{t.dataset.arm="1";t.textContent="確定刪除?";setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent="刪除"}},3000)}}
 else if(t.classList.contains("mod")){var li=t.closest("li");li.innerHTML=form(DAYS[d].s[k],d,k,true)}
 else if(t.classList.contains("cancelbtn")){render()}
-else if(t.classList.contains("savebtn")){var a=t.closest(".add");if(!a.querySelector(".f-p").value.trim()){a.querySelector(".f-p").focus();return}DAYS[d].s[k]=read(a);save();render()}
+else if(t.classList.contains("savebtn")){var a=t.closest(".add");if(!a.querySelector(".f-p").value.trim()){a.querySelector(".f-p").focus();return}DAYS[d].s[k]=read(a);sortDay(DAYS[d].s);save();render()}
 else if(t.classList.contains("addbtn")){var b=t.closest(".add");if(!b.querySelector(".f-p").value.trim()){b.querySelector(".f-p").focus();return}
 var it=read(b),s=DAYS[d].s,pos=s.length,m=mins(it[0]);
 if(m>=0){for(var q=0;q<s.length;q++){if(mins(s[q][0])>m){pos=q;break}}}
-s.splice(pos,0,it);save();render()}});
+s.splice(pos,0,it);sortDay(s);save();render()}});
 editBtn.onclick=function(){edit=!edit;editBtn.textContent=edit?"完成編輯":"編輯行程";editBtn.className=edit?"on":"";resetBtn.hidden=!edit;expBtn.hidden=!edit;if(!edit)expBox.hidden=true;render()};
 resetBtn.onclick=function(){
 if(resetBtn.dataset.arm){DAYS=JSON.parse(ORIG);try{localStorage.removeItem(KEY)}catch(e){}delete resetBtn.dataset.arm;resetBtn.textContent="還原預設";render()}
